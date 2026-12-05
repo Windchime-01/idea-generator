@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>灵感织场</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f4f1e9;
+      --card: #fffdf8;
+      --ink: #17322d;
+      --muted: #64746a;
+      --line: #d8ded1;
+      --leaf: #c7e79a;
+      --leaf-dark: #365c43;
+      --coral: #ef9375;
+      --sun: #f2d279;
+      --shadow: 0 24px 70px rgba(28, 54, 43, .09);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { min-width: 320px; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 22%, rgba(199, 231, 154, .31), transparent 26rem),
+        radial-gradient(circle at 88% 78%, rgba(239, 147, 117, .17), transparent 22rem),
+        var(--paper);
+      color: var(--ink);
+      font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    }
+
+    button, select { font: inherit; }
+
+    button:focus-visible, select:focus-visible {
+      outline: 3px solid #6b985d;
+      outline-offset: 3px;
+    }
+
+    .page {
+      width: min(1120px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 27px 0 22px;
+    }
+
+    .topbar, .wordmark, .top-note, .section-label, .card-top, .button-row, .footer {
+      display: flex;
+      align-items: center;
+    }
+
+    .topbar {
+      justify-content: space-between;
+      min-height: 38px;
+      margin-bottom: clamp(40px, 7vw, 82px);
+    }
+
+    .wordmark {
+      gap: 11px;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-decoration: none;
+    }
+
+    .mark {
+      position: relative;
+      display: grid;
+      width: 29px;
+      height: 29px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 3px;
+      transform: rotate(-8deg);
+    }
+
+    .mark i {
+      display: block;
+      border-radius: 8px 8px 3px 8px;
+      background: var(--leaf-dark);
+    }
+
+    .mark i:nth-child(2) { border-radius: 8px 8px 8px 3px; background: var(--coral); }
+    .mark i:nth-child(3) { border-radius: 8px 3px 8px 8px; background: #9fc779; }
+    .mark i:nth-child(4) { border-radius: 3px 8px 8px 8px; background: var(--sun); }
+
+    .top-note {
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: .04em;
+    }
+
+    .top-note::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #79a962;
+      content: "";
+    }
+
+    .intro { max-width: 760px; margin-bottom: 34px; }
+
+    .eyebrow, .section-label, .card-top, .mode-code {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 17px;
+      color: var(--leaf-dark);
+    }
+
+    .eyebrow::before {
+      width: 28px;
+      height: 1px;
+      background: var(--leaf-dark);
+      content: "";
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(42px, 7.1vw, 82px);
+      font-weight: 800;
+      letter-spacing: -.075em;
+      line-height: .99;
+    }
+
+    h1 span { color: #668a57; }
+
+    .intro-copy {
+      max-width: 490px;
+      margin: 22px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.85;
+    }
+
+    .studio {
+      display: grid;
+      grid-template-columns: minmax(250px, .78fr) minmax(0, 1.22fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .controls, .result {
+      border: 1px solid rgba(73, 99, 76, .16);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+      padding: clamp(22px, 3vw, 34px);
+      background: rgba(255, 253, 248, .77);
+    }
+
+    .section-label {
+      margin: 0 0 14px;
+      color: var(--muted);
+    }
+
+    .mode-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .mode {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 49px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+      transition: background .18s ease, border-color .18s ease, transform .18s ease;
+    }
+
+    .mode:hover { transform: translateY(-1px); border-color: #9eb69a; }
+
+    .mode[aria-pressed="true"] {
+      border-color: var(--leaf-dark);
+      background: #e8f1de;
+    }
+
+    .mode-name { font-size: 14px; font-weight: 700; }
+    .mode-code { color: #849180; font-size: 9px; }
+
+    .select-wrap { position: relative; }
+
+    select {
+      width: 100%;
+      min-height: 49px;
+      padding: 0 42px 0 14px;
+      appearance: none;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .select-wrap::after {
+      position: absolute;
+      top: 19px;
+      right: 17px;
+      width: 8px;
+      height: 8px;
+      transform: rotate(45deg);
+      border-right: 1.5px solid var(--leaf-dark);
+      border-bottom: 1.5px solid var(--leaf-dark);
+      content: "";
+      pointer-events: none;
+    }
+
+    .aside-note {
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      gap: 12px;
+      align-items: center;
+      margin-top: auto;
+      padding: 15px;
+      border-radius: 15px;
+      background: #f0eee3;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.65;
+    }
+
+    .aside-symbol {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--sun);
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .result {
+      position: relative;
+      display: flex;
+      min-height: 435px;
+      flex-direction: column;
+      overflow: hidden;
+      padding: clamp(25px, 4vw, 42px);
+      background:
+        radial-gradient(circle at 96% 4%, rgba(199, 231, 154, .42), transparent 13rem),
+        var(--card);
+    }
+
+    .result::after {
+      position: absolute;
+      right: -42px;
+      bottom: -75px;
+      width: 210px;
+      height: 210px;
+      border: 1px solid rgba(103, 138, 87, .18);
+      border-radius: 50%;
+      box-shadow: 0 0 0 18px rgba(103, 138, 87, .035), 0 0 0 38px rgba(103, 138, 87, .025);
+      content: "";
+      pointer-events: none;
+    }
+
+    .card-top {
+      position: relative;
+      z-index: 1;
+      justify-content: space-between;
+      color: var(--muted);
+    }
+
+    .card-number {
+      display: inline-grid;
+      min-width: 41px;
+      height: 27px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      color: var(--leaf-dark);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .08em;
+    }
+
+    .idea-title {
+      position: relative;
+      z-index: 1;
+      max-width: 620px;
+      margin: 36px 0 16px;
+      font-size: clamp(28px, 4vw, 43px);
+      font-weight: 800;
+      letter-spacing: -.055em;
+      line-height: 1.18;
+    }
+
+    .idea-copy {
+      position: relative;
+      z-index: 1;
+      max-width: 600px;
+      margin: 0;
+      color: #51665c;
+      font-size: 14px;
+      line-height: 1.9;
+    }
+
+    .steps {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      gap: 11px;
+      margin: 26px 0 27px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .steps li {
+      display: grid;
+      grid-template-columns: 26px 1fr;
+      gap: 10px;
+      align-items: start;
+      color: var(--ink);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .step-number {
+      display: grid;
+      width: 23px;
+      height: 23px;
+      place-items: center;
+      border-radius: 50%;
+      background: #eaf1e1;
+      color: var(--leaf-dark);
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .button-row {
+      position: relative;
+      z-index: 1;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .action {
+      min-height: 48px;
+      padding: 0 18px;
+      border: 1px solid transparent;
+      border-radius: 13px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 750;
+      transition: transform .18s ease, background .18s ease;
+    }
+
+    .action:hover { transform: translateY(-1px); }
+
+    .action-primary {
+      flex: 1;
+      background: var(--ink);
+      color: #fffdf8;
+    }
+
+    .action-primary:hover { background: #24473c; }
+
+    .action-secondary {
+      border-color: var(--line);
+      background: transparent;
+      color: var(--ink);
+    }
+
+    .action-secondary:hover { background: #f0f3ea; }
+
+    .status {
+      position: relative;
+      z-index: 1;
+      min-height: 18px;
+      margin: 11px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .footer {
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 23px;
+      color: #7d887c;
+      font-size: 10px;
+      letter-spacing: .06em;
+    }
+
+    .footer span:last-child { text-align: right; }
+
+    @media (max-width: 760px) {
+      .page { width: min(100% - 32px, 560px); padding-top: 18px; }
+      .topbar { margin-bottom: 46px; }
+      .top-note { max-width: 120px; font-size: 10px; text-align: right; }
+      .studio { grid-template-columns: 1fr; }
+      .controls { gap: 24px; }
+      .result { min-height: 420px; }
+    }
+
+    @media (max-width: 430px) {
+      .wordmark { font-size: 10px; }
+      .intro-copy { font-size: 13px; }
+      .result { padding: 23px 19px; }
+      .button-row { flex-direction: column; align-items: stretch; }
+      .action-primary { flex: auto; }
+      .footer { align-items: flex-start; font-size: 9px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="wordmark" href="#" aria-label="灵感织场">
+        <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>FIELD NOTES / 01</span>
+      </a>
+      <span class="top-note">一张卡片，一个可行动的念头</span>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">原创灵感练习 · 001</p>
+        <h1 id="page-title">灵感不用等，<br><span>从小处开始。</span></h1>
+        <p class="intro-copy">选一个方向和可投入的时间，让不同元素现场组合成一个起点。先做小一点，再把它变成你自己的作品。</p>
+      </section>
+
+      <section class="studio" aria-label="灵感生成器">
+        <aside class="controls">
+          <div>
+            <p class="section-label">01 / 选择方向</p>
+            <div class="mode-list" role="group" aria-label="创作方向">
+              <button class="mode" type="button" data-mode="tool" aria-pressed="true">
+                <span class="mode-name">做个小工具</span><span class="mode-code">MAKE</span>
+              </button>
+              <button class="mode" type="button" data-mode="story" aria-pressed="false">
+                <span class="mode-name">写一段故事</span><span class="mode-code">TELL</span>
+              </button>
+              <button class="mode" type="button" data-mode="media" aria-pressed="false">
+                <span class="mode-name">做一份内容</span><span class="mode-code">SHARE</span>
+              </button>
+              <button class="mode" type="button" data-mode="field" aria-pressed="false">
+                <span class="mode-name">去身边看看</span><span class="mode-code">NOTICE</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="section-label" for="time-budget">02 / 可投入的时间</label>
+            <div class="select-wrap">
+              <select id="time-budget">
+                <option value="short">15 分钟</option>
+                <option value="medium">45 分钟</option>
+                <option value="long">一个周末</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="aside-note">
+            <span class="aside-symbol" aria-hidden="true">↗</span>
+            <span>不必照单全收。保留一个喜欢的部分，改掉其余的，让点子长成你的样子。</span>
+          </div>
+        </aside>
+
+        <article class="result" aria-live="polite" aria-labelledby="idea-title">
+          <div class="card-top">
+            <span id="idea-category">一张新卡片</span>
+            <span class="card-number" id="card-number">001</span>
+          </div>
+          <h2 class="idea-title" id="idea-title"></h2>
+          <p class="idea-copy" id="idea-copy"></p>
+          <ol class="steps" id="steps"></ol>
+          <div class="button-row">
+            <button class="action action-primary" id="generate" type="button">再织一张 <span aria-hidden="true">↗</span></button>
+            <button class="action action-secondary" id="copy" type="button">复制文字</button>
+          </div>
+          <p class="status" id="status" aria-live="polite"></p>
+        </article>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>单文件运行 · 无外部依赖</span>
+      <span>想法从此刻开始</span>
+    </footer>
+  </div>
+
+  <script>
+    const collections = {
+      tool: {
+        label: "小工具",
+        seeds: [
+          "总在出门前忘掉的一件小事",
+          "每周都要重复的一次选择",
+          "被聊天记录埋起来的一条信息",
+          "一个总要手动解释的小流程",
+          "桌面上常常找不到的物件",
+          "容易被拖到最后五分钟的任务",
+          "一天里最容易卡住的一个决定"
+        ],
+        moves: [
+          "把它压缩成三步的行动卡",
+          "做成只问一个问题的微型页面",
+          "设计一张不用注册的提醒清单",
+          "先删掉最难的一步，再留下一个入口",
+          "用一个可见的进度刻度代替催促",
+          "把常用答案收进一个随手能看的位置"
+        ],
+        limits: [
+          "只用一个页面，不保存任何输入",
+          "只能用文字和一个按钮",
+          "第一次打开就能明白，不需要账号",
+          "把选项限制在三种以内",
+          "先让它离线也能说明白"
+        ],
+        outputs: ["一张行动卡", "一个单屏原型", "一段 60 字的使用说明", "一幅四格流程图"],
+        titles: [
+          "给「{seed}」做个轻量解法",
+          "把「{seed}」缩成一个简单工具",
+          "从「{seed}」开始，做一张行动卡"
+        ],
+        steps: [
+          "写下“{seed}”最常出现的一个具体场景。",
+          "用“{move}”搭起最小解法，只保留一个关键动作。",
+          "按“{limit}”删减，再把结果收在{output}里。"
+        ]
+      },
+      story: {
+        label: "微型故事",
+        seeds: [
+          "一位总收到空白信的人",
+          "只在雨停后亮起的路灯",
+          "一把被传了三代的旧钥匙",
+          "每天替邻居浇花的陌生人",
+          "一张日期写在明天的车票",
+          "一间只在午后开门的房间",
+          "搬家时最后被发现的小纸盒"
+        ],
+        moves: [
+          "让一个不起眼的物件成为唯一的叙述者",
+          "让两个角色对同一件小事记得完全不同",
+          "把答案藏在三次重复的动作里",
+          "从结尾的一句话倒着铺开",
+          "让一次很小的误会改变最后的决定",
+          "让角色只通过留下的物品互相认识"
+        ],
+        limits: [
+          "不直接解释原因，只用动作透露变化",
+          "故事只发生在一个地点",
+          "全文不出现角色的名字",
+          "只写一个下午，不跳过时间",
+          "最后一句必须改变开头的含义"
+        ],
+        outputs: ["300 字微型故事", "三格分镜", "一段双人对话", "一页故事草图"],
+        titles: [
+          "从「{seed}」开始，写一段微型故事",
+          "让「{seed}」成为唯一的线索",
+          "把「{seed}」写成一场小小的误会"
+        ],
+        steps: [
+          "给“{seed}”安排一个能被看见的瞬间。",
+          "用“{move}”推进变化，先不解释原因。",
+          "遵守“{limit}”，把结尾收在{output}里。"
+        ]
+      },
+      media: {
+        label: "原创内容",
+        seeds: [
+          "一个每天都会经过却很少被看见的细节",
+          "一件看上去普通、用起来很聪明的物品",
+          "一个人人都有却很少说出口的小习惯",
+          "一段从声音里才能发现的城市变化",
+          "一个让生活慢下来的微小动作",
+          "一条关于如何开始而非如何成功的经验",
+          "一种被误解的日常技能"
+        ],
+        moves: [
+          "用三个递进的问题带出观察",
+          "先展示结果，再倒回去讲过程",
+          "让一件物品用第一人称介绍自己",
+          "把同一件事分别讲给新手和熟人听",
+          "用一个前后对照的小实验说明变化",
+          "把解释改成一份可以照着做的清单"
+        ],
+        limits: [
+          "画面只出现手边已有的东西",
+          "开头十秒内先给出一个具体细节",
+          "整份内容只能有一个核心结论",
+          "不使用夸张标题，只说清楚观察",
+          "让观众能在看完后自己试一次"
+        ],
+        outputs: ["一条 60 秒短视频脚本", "五页以内的图文卡片", "一段播客开场", "一张观察笔记"],
+        titles: [
+          "把「{seed}」做成一份可参与的内容",
+          "用一个新角度讲讲「{seed}」",
+          "围绕「{seed}」做一则短观察"
+        ],
+        steps: [
+          "先收集一个与“{seed}”有关的真实细节。",
+          "用“{move}”决定内容的讲述方式。",
+          "按“{limit}”剪掉多余部分，完成{output}。"
+        ]
+      },
+      field: {
+        label: "身边观察",
+        seeds: [
+          "家门口同一段路在不同时间的样子",
+          "一个公共空间里人们停留的位置",
+          "附近店铺每天重复的一种声音",
+          "一件被反复修补过的日用品",
+          "路上最容易被忽略的一处指示",
+          "一个地方因为天气而改变的细节",
+          "某个角落里物品留下的使用痕迹"
+        ],
+        moves: [
+          "用照片、文字和时间各记录一次",
+          "画出三个人会怎样使用这个地方",
+          "收集五种不同的声音或动作",
+          "把观察写成给陌生人的一张小地图",
+          "找出一个变化前后的对照",
+          "问一个开放问题，再听两个不同答案"
+        ],
+        limits: [
+          "不拍摄或记录陌生人的可识别信息",
+          "只观察十分钟，不需要购买任何东西",
+          "只用纸笔记录，不查资料",
+          "只关注一个角落和一个时间段",
+          "记录你能亲自观察到的内容"
+        ],
+        outputs: ["一页观察笔记", "一张手绘小地图", "三张不含人脸的照片说明", "一段 100 字的现场记录"],
+        titles: [
+          "围绕「{seed}」展开一次小观察",
+          "把「{seed}」做成身边的探索任务",
+          "记录「{seed}」背后一个被忽略的细节"
+        ],
+        steps: [
+          "选定“{seed}”和一个具体的观察时段。",
+          "照着“{move}”收集材料，不替观察对象下结论。",
+          "遵守“{limit}”，最后整理成{output}。"
+        ]
+      }
+    };
+
+    const timeNotes = {
+      short: "用 15 分钟做出看得见的第一步，做到能展示就停。",
+      medium: "用 45 分钟完成初稿，再留几分钟删掉一个多余部分。",
+      long: "把周末拆成两段：先试做，再回来调整，不必一次做完。"
+    };
+
+    const modeButtons = Array.from(document.querySelectorAll(".mode"));
+    const titleNode = document.getElementById("idea-title");
+    const copyNode = document.getElementById("idea-copy");
+    const stepList = document.getElementById("steps");
+    const categoryNode = document.getElementById("idea-category");
+    const numberNode = document.getElementById("card-number");
+    const statusNode = document.getElementById("status");
+    const budgetNode = document.getElementById("time-budget");
+    let activeMode = "tool";
+    let cardCount = 0;
+    let currentText = "";
+
+    function choose(items) {
+      return items[Math.floor(Math.random() * items.length)];
+    }
+
+    function fill(template, values) {
+      return template.replace(/\{(\w+)\}/g, function (match, key) {
+        return Object.prototype.hasOwnProperty.call(values, key) ? values[key] : match;
+      });
+    }
+
+    function makeIdea() {
+      const group = collections[activeMode];
+      const values = {
+        seed: choose(group.seeds),
+        move: choose(group.moves),
+        limit: choose(group.limits),
+        output: choose(group.outputs)
+      };
+      const title = fill(choose(group.titles), values);
+      const time = timeNotes[budgetNode.value];
+      const body = "试着" + values.move + "。边界：" + values.limit + "。成品：" + values.output + "。 " + time;
+      const steps = group.steps.map(function (step) { return fill(step, values); });
+      return { group: group, title: title, body: body, steps: steps };
+    }
+
+    function renderIdea() {
+      const idea = makeIdea();
+      cardCount += 1;
+      categoryNode.textContent = idea.group.label + " / 新组合";
+      numberNode.textContent = String(cardCount).padStart(3, "0");
+      titleNode.textContent = idea.title;
+      copyNode.textContent = idea.body;
+      stepList.replaceChildren();
+      idea.steps.forEach(function (step, index) {
+        const item = document.createElement("li");
+        const number = document.createElement("span");
+        const text = document.createElement("span");
+        number.className = "step-number";
+        number.textContent = String(index + 1).padStart(2, "0");
+        text.textContent = step;
+        item.append(number, text);
+        stepList.append(item);
+      });
+      currentText = [idea.title, idea.body].concat(idea.steps.map(function (step, index) {
+        return (index + 1) + ". " + step;
+      })).join("\n");
+      statusNode.textContent = "卡片已生成。挑一个部分留下，再改成你的版本。";
+    }
+
+    modeButtons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        activeMode = button.dataset.mode;
+        modeButtons.forEach(function (item) {
+          item.setAttribute("aria-pressed", String(item === button));
+        });
+        renderIdea();
+      });
+    });
+
+    document.getElementById("generate").addEventListener("click", renderIdea);
+    budgetNode.addEventListener("change", renderIdea);
+    document.getElementById("copy").addEventListener("click", function () {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) {
+        statusNode.textContent = "此浏览器未开放复制功能，可以手动选择卡片文字。";
+        return;
+      }
+      navigator.clipboard.writeText(currentText).then(function () {
+        statusNode.textContent = "已复制，可以继续改写。";
+      }).catch(function () {
+        statusNode.textContent = "复制未完成，可以手动选择卡片文字。";
+      });
+    });
+
+    renderIdea();
+  </script>
+</body>
+</html>
